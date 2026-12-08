@@ -9,6 +9,8 @@ sources kept in sources/.
 Sources
   sources/stronglifts/*.csv   StrongLifts app export (Settings -> Export).
                               The newest file wins; each export is complete.
+  sources/log.yaml            Hand log of movements StrongLifts does not track
+                              (ATG work, dumbbells, core).
   sources/strava/notes.json   Descriptions of Strava WeightTraining / Workout /
                               Crossfit activities (fetch_strava_notes.py),
                               parsed for "lift sets x reps @ weight" lines by
@@ -27,12 +29,15 @@ import sqlite3
 import sys
 from pathlib import Path
 
+import yaml
+
 import strava_notes
 
 HERE = Path(__file__).parent
 DB = HERE / "strength.db"
 STRONGLIFTS_DIR = HERE / "sources/stronglifts"
 STRAVA_NOTES = HERE / "sources/strava/notes.json"
+LOG = HERE / "sources/log.yaml"
 
 E1RM_MAX_REPS = 10
 
@@ -69,6 +74,18 @@ CREATE TABLE sets (
     reps          INTEGER NOT NULL,
     weight_lb     REAL NOT NULL,
     PRIMARY KEY (workout_id, seq, set_no)
+);
+-- Hand log of everything else (ATG work, dumbbells, core): sources/log.yaml.
+CREATE TABLE log (
+    date          TEXT NOT NULL,
+    exercise      TEXT NOT NULL,      -- a name from progressions.yaml
+    sets          INTEGER,
+    reps          INTEGER,            -- weakest set; NULL if not counted
+    load_lb       REAL,               -- added load, per hand for dumbbells
+    seconds       INTEGER,            -- holds
+    level         TEXT,               -- a name from the movement's levels
+    note          TEXT,
+    strava_id     INTEGER
 );
 CREATE INDEX lifts_exercise ON lifts(exercise);
 """
@@ -156,12 +173,23 @@ def load_strava(con) -> tuple[int, int]:
     return len(notes), n_parsed
 
 
+def load_log(con) -> int:
+    entries = yaml.safe_load(LOG.read_text()) or []
+    known = {m["name"] for m in yaml.safe_load((HERE / "progressions.yaml").read_text())["movements"]}
+    for e in entries:
+        assert e["exercise"] in known, f"{e['exercise']!r} is not in progressions.yaml"
+        con.execute("INSERT INTO log VALUES (?,?,?,?,?,?,?,?,?)", tuple(
+            e.get(k) for k in ("date", "exercise", "sets", "reps", "load_lb", "seconds", "level", "note", "strava_id")))
+    return len(entries)
+
+
 def build() -> None:
     DB.unlink(missing_ok=True)
     con = sqlite3.connect(DB)
     con.executescript(SCHEMA)
     n_sl = load_stronglifts(con)
     n_st, n_parsed = load_strava(con)
+    n_log = load_log(con)
     # A session logged in StrongLifts and also recorded on Strava is one
     # session.  StrongLifts has the sets, so a Strava lift on the same day is
     # dropped unless it went heavier than anything StrongLifts logged for
@@ -179,6 +207,7 @@ def build() -> None:
     print(f"stronglifts: {n_sl} workouts")
     print(f"strava:      {n_st} activities, {n_parsed} with parsed lifts "
           f"({dup} lift rows dropped as StrongLifts duplicates)")
+    print(f"log:         {n_log} entries")
     print(f"wrote {DB}")
 
 

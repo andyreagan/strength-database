@@ -3,19 +3,53 @@
 Every lifting session in one SQLite file, `strength.db`, rebuilt from the raw
 sources in `sources/`.
 
+Live at [strength.andyreagan.com](https://strength.andyreagan.com): what to
+do next for each movement.
+
 ```bash
-python3 strength_db.py build     # rebuild strength.db
-python3 strength_db.py stats     # best and recent e1RM per lift
+make            # rebuild strength.db and index.html
+make next       # print what to do next for each movement
+uv run --no-project --with pyyaml python3 strength_db.py stats   # best and recent e1RM per lift
 python3 strava_notes.py          # show what parses out of the Strava notes
 ```
 
-No dependencies beyond the standard library.
+The only dependency is PyYAML, which `uv` supplies.
+
+## Progressions
+
+`progressions.yaml` lists every movement with a rule for moving it forward,
+and `progressions.py` applies the rule to the history to say what the next
+session is.
+
+| Rule | Used for | How it moves |
+|------|----------|--------------|
+| `linear` | Squat, bench, deadlift, row, overhead press | Make every set: add weight. Miss: repeat. Three misses running: 10% off. |
+| `double` | ATG split squat, Nordic, tib raise, dumbbell presses, ... | Add reps to the top of the range, then go up a level or add load and start again at the bottom. |
+| `hold` | Planks, dead hang, L-sit | Add seconds until the goal. |
+
+After two weeks without a movement the next load comes down 2.5% for each
+further week, to no less than 65% of the last load. All of these numbers are
+in `progressions.yaml`.
+
+Goals for the ATG movements are Ben Patrick's standards as a share of body
+weight. Barbell goals are placeholders.
+
+To log a session of anything StrongLifts does not track, add a line per
+movement to `sources/log.yaml` and run `make`.
+
+### Not modelled
+
+- Warm-up sets. The StrongLifts export leaves them out, so volume in
+  `strength.db` is working sets only. The page suggests a warm-up for the next
+  barbell session but nothing records what was done.
+- Which movements go together in a session, and how often.
 
 ## Sources
 
 | Source | File | Coverage |
 |--------|------|----------|
 | StrongLifts | `sources/stronglifts/*.csv` (app export; newest file wins) | Nov 2023 on, every set |
+| Hand log | `sources/log.yaml` | ATG work, dumbbells, core; seeded from Strava notes, Sep 2025 on |
 | Strava | `sources/strava/notes.json` | 2011 on: descriptions of WeightTraining, Workout and Crossfit activities |
 
 To update StrongLifts: export from the app, drop the CSV in
@@ -35,6 +69,7 @@ uv run --project ~/projects/2026/03-strava-database python fetch_strava_notes.py
 - `lifts`: one row per exercise per session, with top set, Epley e1RM, and
   StrongLifts' own e1RM.
 - `sets`: reps and weight per set.
+- `log`: the hand log, one row per movement per session.
 
 ## Strava notes parser
 

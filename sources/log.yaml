@@ -1,0 +1,39 @@
+# Hand log for everything StrongLifts does not track: ATG work, dumbbells,
+# core.  One entry per movement per session.  Append here after a session,
+# then `make`.
+#
+#   date       YYYY-MM-DD
+#   exercise   a name from progressions.yaml
+#   sets       number of sets
+#   reps       reps in the weakest set (leave out if not counted)
+#   load_lb    added load; per hand for dumbbells; 0 or absent = body weight
+#   seconds    for holds: the longest hold
+#   level      a name from that movement's `levels`
+#   note       anything else
+#   strava_id  the activity this was read from
+#
+# Entries through 2026-12-01 were read from Strava notes, and only say what
+# the note said.
+- {date: '2025-09-30', exercise: ATG Split Squat, sets: 6, load_lb: 30, level: front foot elevated 6in,
+   note: 'Sets: elevated, elevated with 30, flat with 15, flat with 25, elevated 30, elevated 60. Reps not written. Per hand or total not written.', strava_id: 15994196785}
+- {date: '2025-09-30', exercise: Back Extension, sets: 2, load_lb: 50, note: 'With 30 and 50. Reps not written.', strava_id: 15994196785}
+- {date: '2025-09-30', exercise: DB Shoulder Press, sets: 2, load_lb: 40, note: 'Last 4 reps cheated. Reps not written.', strava_id: 15994196785}
+- {date: '2026-01-05', exercise: Tib Raise, sets: 2, reps: 15, load_lb: 35, note: 'Tib bar, 2 x 15-20', strava_id: 16951986120}
+- {date: '2026-01-05', exercise: Single-Leg Calf Raise, sets: 2, reps: 10, strava_id: 16951986120}
+- {date: '2026-01-05', exercise: ATG Split Squat, sets: 4, reps: 8, level: front foot elevated 6in,
+   note: 'Sets 1-2 body weight, elevated a few inches; set 3 with a 30 lb DB on flat ground; set 4 body weight.', strava_id: 16951986120}
+- {date: '2026-01-05', exercise: L-Sit, sets: 2, seconds: 15, note: '2 x 15-20 s', strava_id: 16951986120}
+- {date: '2026-07-11', exercise: DB Shoulder Press, sets: 2, load_lb: 30, note: 'Reps not written.', strava_id: 19289088242}
+- {date: '2026-07-11', exercise: Nordic, sets: 1, reps: 0, level: flat, note: "Didn't get the full nordic.", strava_id: 19289088242}
+- {date: '2026-08-12', exercise: ATG Split Squat, sets: 2, reps: 12, level: front foot elevated 6in, note: 'No weight.', strava_id: 19718341146}
+- {date: '2026-08-12', exercise: Slant Squat, sets: 1, note: 'Kettlebell behind the back. Load and reps not written.', strava_id: 19718341146}
+- {date: '2026-08-12', exercise: Nordic, sets: 1, level: 30 degree incline, note: 'Reps not written.', strava_id: 19718341146}
+- {date: '2026-08-12', exercise: Cable Reverse Squat, sets: 1, reps: 20, note: 'Load not written.', strava_id: 19718341146}
+- {date: '2026-08-27', exercise: Nordic, sets: 1, level: 20 degree incline, note: 'Reps not written.', strava_id: 19929898771}
+- {date: '2026-08-30', exercise: Tib Raise, sets: 1, reps: 17, load_lb: 35, strava_id: 19970800016}
+- {date: '2026-08-30', exercise: Single-Leg Calf Raise, sets: 1, reps: 20, load_lb: 35, note: '35 lb kettlebell. Single leg assumed.', strava_id: 19970800016}
+- {date: '2026-08-30', exercise: Cable Reverse Squat, sets: 1, reps: 25, load_lb: 35, strava_id: 19970800016}
+- {date: '2026-08-30', exercise: DB Shoulder Press, sets: 1, reps: 12, load_lb: 30, strava_id: 19970800016}
+- {date: '2026-08-30', exercise: Nordic, sets: 1, reps: 5, level: 20 degree incline, strava_id: 19970800016}
+- {date: '2026-12-01', exercise: Front Plank, sets: 2, seconds: 120, note: '120 s, later 90 s.', strava_id: 21221544786}
+- {date: '2026-12-01', exercise: Dead Hang, sets: 1, seconds: 90, note: '"90s ish"', strava_id: 21221544786}

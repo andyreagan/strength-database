@@ -39,9 +39,6 @@ movement to `sources/log.yaml` and run `make`.
 
 ### Not modelled
 
-- Warm-up sets. The StrongLifts export leaves them out, so volume in
-  `strength.db` is working sets only. The page suggests a warm-up for the next
-  barbell session but nothing records what was done.
 - Which movements go together in a session, and how often.
 
 ## Sources
@@ -70,6 +67,17 @@ uv run --project ~/projects/2026/03-strava-database python fetch_strava_notes.py
   StrongLifts' own e1RM.
 - `sets`: reps and weight per set.
 - `log`: the hand log, one row per movement per session.
+
+## Warm-ups
+
+Neither source records warm-up sets. Every barbell lift is given an assumed
+ladder up to its lightest logged set: 45, 95, 135, 185, 225, 275 ... to 90% of
+the working weight, plus one set halfway when the last step is 50 lb or more
+short (275 gets 135, 185, 225, 250). Deadlifts start at 135; the rest start
+with two sets on the empty bar. Reps are a guess: 5 a set, then 3 and 2 on the
+last two loaded sets. These rows have `sets.warmup = 1` and are totalled in
+`lifts.warmup_volume_lb`; `lifts.volume_lb` and the e1RM use working sets
+only.
 
 ## Strava notes parser
 

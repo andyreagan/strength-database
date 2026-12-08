@@ -63,7 +63,8 @@ CREATE TABLE lifts (
     top_weight_lb REAL,
     e1rm_lb       REAL,               -- Epley, best set of <= 10 reps
     e1rm_app_lb   REAL,               -- StrongLifts' own number
-    volume_lb     REAL,
+    volume_lb     REAL,               -- working sets only
+    warmup_volume_lb REAL,            -- assumed warm-up sets, see warmup_ladder()
     raw           TEXT,               -- the source text this row came from
     PRIMARY KEY (workout_id, seq)
 );
@@ -73,6 +74,7 @@ CREATE TABLE sets (
     set_no        INTEGER NOT NULL,
     reps          INTEGER NOT NULL,
     weight_lb     REAL NOT NULL,
+    warmup        INTEGER NOT NULL DEFAULT 0,  -- 1 = assumed warm-up set, set_no < 0
     PRIMARY KEY (workout_id, seq, set_no)
 );
 -- Hand log of everything else (ATG work, dumbbells, core): sources/log.yaml.
@@ -105,20 +107,53 @@ def _clock_24h(s: str) -> str:
     return f"{h:02d}:{m:02d}"
 
 
+def warmup_ladder(work_lb: float, exercise: str = "") -> list[tuple[int, float]]:
+    """The warm-up sets assumed before a barbell working weight, as
+    [(reps, weight_lb), ...].  Neither source records warm-ups, so every
+    barbell lift is given this ladder up to its lightest logged set.
+
+    Weights follow the StrongLifts warm-up calculator's plate-friendly steps:
+    45, 95, 135, 185, 225, 275, 315 ... up to 90% of the working weight, with
+    one more set halfway when the last step is 50 lb or more short (so 275
+    gets 135, 185, 225, 250).  Deadlifts start at 135, everything else with
+    two sets on the empty bar.  Reps are an assumption: 5 a set, then 3 and 2
+    on the last two loaded sets.
+    """
+    deadlift = exercise == "Deadlift"
+    steps, w, jump = [], 45.0, 50
+    while w <= 0.9 * work_lb:
+        if not (deadlift and w < 135):
+            steps.append(w)
+        w, jump = w + jump, 90 - jump
+    if steps and work_lb - steps[-1] >= 50:
+        steps.append(5 * round((steps[-1] + work_lb) / 2 / 5))
+    out = []
+    for i, w in enumerate(steps):
+        left = len(steps) - 1 - i
+        if w == 45:
+            out += [(5, w), (5, w)]
+        else:
+            out.append((2 if left == 0 else 3 if left == 1 else 5, w))
+    return out
+
+
 def add_lift(con, workout_id, seq, exercise, sets, *, skipped=0, e1rm_app=None, raw=None):
     """sets: [(reps, weight_lb), ...]"""
+    warm = warmup_ladder(min(w for _, w in sets), exercise) if sets else []
     best = max((epley(w, r) or 0 for r, w in sets), default=0) or None
     top = max(sets, key=lambda rw: (rw[1], rw[0]), default=None)
     con.execute(
-        "INSERT INTO lifts VALUES (?,?,?,?,?,?,?,?,?,?)",
+        "INSERT INTO lifts VALUES (?,?,?,?,?,?,?,?,?,?,?)",
         (workout_id, seq, exercise, skipped,
          top[0] if top else None, top[1] if top else None,
          round(best, 1) if best else None, e1rm_app,
-         sum(r * w for r, w in sets) if sets else None, raw),
+         sum(r * w for r, w in sets) if sets else None,
+         sum(r * w for r, w in warm) if sets else None, raw),
     )
     con.executemany(
-        "INSERT INTO sets VALUES (?,?,?,?,?)",
-        [(workout_id, seq, i, r, w) for i, (r, w) in enumerate(sets, 1)],
+        "INSERT INTO sets VALUES (?,?,?,?,?,?)",
+        [(workout_id, seq, i, r, w, 0) for i, (r, w) in enumerate(sets, 1)]
+        + [(workout_id, seq, i - len(warm), r, w, 1) for i, (r, w) in enumerate(warm)],
     )
 
 

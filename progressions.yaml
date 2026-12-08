@@ -21,15 +21,11 @@
 
 layoff: {grace_weeks: 2, pct_per_week: 2.5, floor_pct: 65}
 round_to_lb: 5
-# Warm-up sets before a barbell working load: percent of the working load x reps.
-# 0 is the empty bar, or the movement's `warmup_from`.
-warmup: [[0, 5], [0, 5], [40, 5], [60, 3], [80, 2]]
-
 movements:
   # ── Barbell ────────────────────────────────────────────────────────────
   - {name: Squat,          group: Barbell, rule: linear, sets: 5, reps: 5, increment: 5,  goal: {load_lb: 315, reps: 5}}
   - {name: Bench Press,    group: Barbell, rule: linear, sets: 5, reps: 5, increment: 5,  goal: {load_lb: 225, reps: 5}}
-  - {name: Deadlift,       group: Barbell, rule: linear, sets: 1, reps: 5, increment: 10, warmup_from: 135, goal: {load_lb: 405, reps: 5}}
+  - {name: Deadlift,       group: Barbell, rule: linear, sets: 1, reps: 5, increment: 10, goal: {load_lb: 405, reps: 5}}
   - {name: Barbell Row,    group: Barbell, rule: linear, sets: 5, reps: 5, increment: 5}
   - {name: Overhead Press, group: Barbell, rule: linear, sets: 5, reps: 5, increment: 5}
 

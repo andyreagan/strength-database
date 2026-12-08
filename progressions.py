@@ -16,6 +16,8 @@ from pathlib import Path
 
 import yaml
 
+import strength_db
+
 HERE = Path(__file__).parent
 DB = HERE / "strength.db"
 CONFIG = HERE / "progressions.yaml"
@@ -54,7 +56,7 @@ def barbell_sessions(con, name: str, reps: int) -> list[dict]:
     for d, r, w in con.execute(
         "SELECT w.date, s.reps, s.weight_lb FROM sets s "
         "JOIN lifts l ON l.workout_id = s.workout_id AND l.seq = s.seq "
-        "JOIN workouts w ON w.id = s.workout_id WHERE l.exercise = ? ORDER BY w.date", (name,)
+        "JOIN workouts w ON w.id = s.workout_id WHERE l.exercise = ? AND s.warmup = 0 ORDER BY w.date", (name,)
     ):
         days.setdefault(d, []).append((r, w))
     out = []
@@ -68,20 +70,15 @@ def barbell_sessions(con, name: str, reps: int) -> list[dict]:
     return out
 
 
-def warmup(load: float, cfg: dict, bar: float = 45) -> str:
-    seen, parts = [], []
-    for pct, reps in cfg["warmup"]:
-        w = max(bar, round_to(load * pct / 100, cfg["round_to_lb"]))
-        if w >= load or (pct and w <= bar):
-            continue
-        if seen and seen[-1][0] == w:
-            seen[-1][1].append(reps)
+def warmup(load: float, exercise: str) -> str:
+    """The warm-up ladder for a working load, as text: '2x5 @ 45, 5 @ 95, ...'"""
+    parts, ladder = [], strength_db.warmup_ladder(load, exercise)
+    for reps, w in ladder:
+        if parts and parts[-1][1] == w:
+            parts[-1][0] += 1
         else:
-            seen.append((w, [reps]))
-    for w, reps in seen:
-        r = f"{len(reps)}x{reps[0]}" if len(reps) > 1 else f"{reps[0]}"
-        parts.append(f"{r} @ {w:g}")
-    return ", ".join(parts)
+            parts.append([1, w, reps])
+    return ", ".join((f"{n}x{r}" if n > 1 else f"{r}") + f" @ {w:g}" for n, w, r in parts)
 
 
 def next_linear(m: dict, con, cfg: dict, today: date) -> dict:
@@ -114,7 +111,7 @@ def next_linear(m: dict, con, cfg: dict, today: date) -> dict:
     best = max(s["load"] for s in sessions if s["made"] >= m["sets"]) if any(
         s["made"] >= m["sets"] for s in sessions) else None
     return {
-        "next": f"{scheme} @ {load:g}", "load": load, "why": why, "warmup": warmup(load, cfg, m.get("warmup_from", 45)),
+        "next": f"{scheme} @ {load:g}", "load": load, "why": why, "warmup": warmup(load, m["name"]),
         "last": {"date": last["date"], "text": f'{last["made"]}x{m["reps"]} @ {last["load"]:g}'},
         "best": f"{scheme} @ {best:g}" if best else None,
         "series": [(s["date"], s["load"]) for s in sessions],
@@ -357,7 +354,7 @@ PAGE = """<!DOCTYPE html>
 </tbody></table></div>
 <h2 class="section-heading">How this works</h2>
 <div class="note">
-<p><b>Barbell lifts</b> (linear): make every set at a load and the next session adds weight; miss and it repeats; miss three times running and it drops 10%. Sessions come from the StrongLifts export and from Strava workout notes. The StrongLifts export has no warm-up sets, so warm-ups are not in the history; the warm-up shown is a suggestion.</p>
+<p><b>Barbell lifts</b> (linear): make every set at a load and the next session adds weight; miss and it repeats; miss three times running and it drops 10%. Sessions come from the StrongLifts export and from Strava workout notes. Neither source records warm-up sets, so the same ladder shown for the next session is assumed before every barbell lift in the history and counted separately from working volume.</p>
 <p><b>ATG and dumbbell work</b> (double progression): keep the load and add reps to the top of the range, then move up a level or add load and start again at the bottom of the range. Goals are Ben Patrick's ATG standards as a share of body weight.</p>
 <p><b>Holds</b>: add time until the goal.</p>
 <p><b>Layoffs</b>: after {grace} weeks without a movement, the next load is {per_week}% lower for each further week, to no less than {floor}% of the last load.</p>

@@ -28,6 +28,10 @@ movements:
   - {name: Deadlift,       group: Barbell, rule: linear, sets: 1, reps: 5, increment: 10, goal: {load_lb: 405, reps: 5}}
   - {name: Barbell Row,    group: Barbell, rule: linear, sets: 5, reps: 5, increment: 5}
   - {name: Overhead Press, group: Barbell, rule: linear, sets: 5, reps: 5, increment: 5}
+  # Swapped into StrongLifts workout A on 2026-12-13 in place of squat and
+  # bench.  Split squat is with the bar; dumbbell bench is per hand.
+  - {name: Split Squat,          group: Barbell, rule: linear, sets: 5, reps: 5, increment: 5}
+  - {name: Dumbbell Bench Press, group: Barbell, rule: linear, sets: 5, reps: 5, increment: 5}
 
   # ── ATG, lower body ────────────────────────────────────────────────────
   - name: ATG Split Squat

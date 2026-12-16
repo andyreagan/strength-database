@@ -54,6 +54,10 @@ def main() -> None:
             "calories": d.get("calories", cal),
             "description": d.get("description") or "",
             "private_note": d.get("private_note") or "",
+            # Lifts read off photos attached to the activity (a StrongLifts
+            # summary screenshot), one per line as `5x5 @ 105 Split Squat`.
+            # Filled in by whoever reads the photos; see fetch_strava_photos.py.
+            "photo_text": "",
         }
         if i % 10 == 0 or i == len(todo):
             tmp = OUT.with_suffix(".tmp")

@@ -25,6 +25,7 @@ reports its own, higher, estimate; that is kept in lifts.e1rm_app_lb.
 """
 import csv
 import json
+import re
 import sqlite3
 import sys
 from pathlib import Path
@@ -187,10 +188,27 @@ def load_stronglifts(con) -> int:
     return len(seqs)
 
 
+PHOTO_LINE = re.compile(r"(\d+)x(\d+) @ (\d+(?:\.\d+)?) (.+)")
+
+
+def photo_lifts(text: str, known: set) -> list[tuple[str, list[tuple[int, float]], str]]:
+    """Lifts transcribed from a StrongLifts summary screenshot attached to a
+    Strava activity.  Unlike the prose notes this is a fixed format, one lift
+    per line: `5x5 @ 105 Split Squat`, with the exercise named as in
+    progressions.yaml.  Anything else is an error, not a guess."""
+    out = []
+    for line in text.splitlines():
+        m = PHOTO_LINE.fullmatch(line.strip())
+        assert m and m[4] in known, f"photo_text line not understood: {line!r}"
+        out.append((m[4], [(int(m[2]), float(m[3]))] * int(m[1]), line.strip()))
+    return out
+
+
 def load_strava(con) -> tuple[int, int]:
     if not STRAVA_NOTES.exists():
         return 0, 0
     notes = json.loads(STRAVA_NOTES.read_text())
+    known = {m["name"] for m in yaml.safe_load((HERE / "progressions.yaml").read_text())["movements"]}
     n_parsed = 0
     for a in notes.values():
         wid = f"strava:{a['id']}"
@@ -201,7 +219,7 @@ def load_strava(con) -> tuple[int, int]:
             (wid, "strava", start[:10], start[11:16], a["elapsed_time_s"],
              a["name"], a["sport_type"], None, text or None),
         )
-        parsed = strava_notes.parse(a["name"], text)
+        parsed = strava_notes.parse(a["name"], text) + photo_lifts(a["photo_text"], known)
         for seq, (exercise, sets, raw) in enumerate(parsed, 1):
             add_lift(con, wid, seq, exercise, sets, raw=raw)
         n_parsed += bool(parsed)

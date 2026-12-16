@@ -2507,6 +2507,42 @@
   "sport_type": "WeightTraining",
   "start_date_local": "2026-12-01T09:21:00Z"
  },
+ "21266227862": {
+  "average_heartrate": null,
+  "calories": 0,
+  "description": "Im a tall mf to being doing zerchers",
+  "elapsed_time_s": 2820,
+  "id": 21266227862,
+  "moving_time_s": 2820,
+  "name": "Lift",
+  "private_note": "",
+  "sport_type": "WeightTraining",
+  "start_date_local": "2026-12-07T16:20:00Z"
+ },
+ "21280996931": {
+  "average_heartrate": null,
+  "calories": 0,
+  "description": "Came down to the final frame, I needed 10 pins to tie…had to hit the 2 left out and I did! Win by 7 in the final. HR was up while I was whipping shots on the spare lanes trying to get a feel for it. Broke a sweat! I was cooked by the end",
+  "elapsed_time_s": 5520,
+  "id": 21280996931,
+  "moving_time_s": 5520,
+  "name": "Strava doesnt have bowling? R&d 2026 swarm champs",
+  "private_note": "",
+  "sport_type": "Workout",
+  "start_date_local": "2026-12-08T17:43:00Z"
+ },
+ "21337216592": {
+  "average_heartrate": null,
+  "calories": 0,
+  "description": "",
+  "elapsed_time_s": 1800,
+  "id": 21337216592,
+  "moving_time_s": 1800,
+  "name": "Hard days hard",
+  "private_note": "",
+  "sport_type": "WeightTraining",
+  "start_date_local": "2026-12-13T15:23:00Z"
+ },
  "217105057": {
   "average_heartrate": null,
   "calories": 0,

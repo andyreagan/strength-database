@@ -21,7 +21,16 @@ Forms that are understood (weight in lb, 45-600; reps 1-20; sets 1-10):
     dl to 225 for 5, 275 for one     a clause with no lift continues the last
 
 A clause that says the lift was missed ("failed 210", "bailed on 375x5") is
-skipped.
+skipped, and so is a plan rather than a result ("goal 200", "205-210 x 1 if
+200 moved fast").
+
+A session written out lift by lift is also understood.  The `Work:` line is
+what was lifted, so it replaces the summary on the lift's own line, and the
+`Warmup:` line is not recorded:
+
+    Bench Press: 5x5, 170 lb top weight
+    Warmup: 2x5 @ 45 (empty bar), 5 @ 95, 5 @ 135
+    Work: 170 x 5, 5, 5, then 165 x 5 and 160 x 5
 
     python3 strava_notes.py            # show what parses from notes.json
 """
@@ -59,7 +68,9 @@ _MISSED = re.compile(r"\b(fail\w*|bail\w*|miss\w*|couldn'?t|could not|didn'?t ge
 _NOT_A_SET = re.compile(
     r"\d\s*%|\d\+\d|\bpr\b.*\bcombined\b|\btotal of\b|"
     # "bumped the squat 50 pounds", "room for another 100": a change, not a load
-    r"\b(bump\w*|another|more|deload\w*)\b", re.I)
+    r"\b(bump\w*|another|more|deload\w*)\b|"
+    # "Bench (goal 200)", "310-315 x 1 if it was clean": the plan, not the result
+    r"\bgoal\b|\bif\b", re.I)
 
 _NUM_WORDS = {"one": 1, "a single": 1, "single": 1, "two": 2, "double": 2, "three": 3, "triple": 3}
 _X = r"\s*[x×*]\s*"
@@ -82,6 +93,19 @@ _PATTERNS = [
     # bare weight
     re.compile(rf"(?<![\d.:x×*@>-]){_W}(?![\d:%x×*-]|\s*(?:s\b|sec|min|cal|m\b|ft|deg|in\b|kg))", re.I),
 ]
+
+
+# "Work: 170 × 5, 5, 5, then 165 × 5": a weight, then the reps of each set at it
+_WORK_LINE = re.compile(r"\s*work\s*:", re.I)
+_WARMUP_LINE = re.compile(r"\s*warm-?up\s*:", re.I)
+_WORK_SETS = re.compile(
+    rf"{_W}{_X}(?P<reps>\d{{1,2}}(?!\d)(?:\s*,\s*\d{{1,2}}(?!\d|{_X}))*)", re.I)
+
+
+def _work_sets(line: str) -> list[tuple[int, float]]:
+    return [(int(r), float(m["w"])) for m in _WORK_SETS.finditer(line)
+            for r in re.split(r"\s*,\s*", m["reps"])
+            if 45 <= float(m["w"]) <= 600 and 1 <= int(r) <= 20]
 
 
 def _reps(tok: str) -> int:
@@ -117,9 +141,27 @@ def parse(name: str, text: str) -> list[tuple[str, list[tuple[int, float]], str]
     out: dict[str, tuple[list, list]] = {}
     in_title = set(_lifts_in(name))
     title_lift = in_title.pop() if len(in_title) == 1 else None
+    # The lift a "Work:" line belongs to: the one named on the last line that
+    # named a lift, with how many sets and clauses that line recorded for it.
+    section, n_sets, n_raw = None, 0, 0
     for line in [name] + text.splitlines():
         if re.search(r"e1rm", line, re.I):      # a summary, not sets lifted
             continue
+        if _WARMUP_LINE.match(line):
+            continue
+        if _WORK_LINE.match(line):
+            sets = _work_sets(line)
+            if section and sets:
+                acc = out.setdefault(section, ([], []))
+                del acc[0][len(acc[0]) - n_sets:], acc[1][len(acc[1]) - n_raw:]
+                acc[0].extend(sets)
+                acc[1].append(line.strip())
+                section = None
+            continue
+        named = set(_lifts_in(line))
+        if named:
+            section = next(iter(named)) if len(named) == 1 else None
+            before = tuple(map(len, out.get(section, ([], []))))
         # "(failed 210)" is its own clause; sentence and list punctuation split too
         clauses = [c.strip() for c in
                    re.split(r"[,;()!?\n…]|[.:](?!\d)|\s+and\s+|\s+then\s+|\s+but\s+", line)]
@@ -149,6 +191,8 @@ def parse(name: str, text: str) -> list[tuple[str, list[tuple[int, float]], str]
                 acc = out.setdefault(current, ([], []))
                 acc[0].extend(sets)
                 acc[1].append(clause)
+        if named and section:
+            n_sets, n_raw = (len(x) - b for x, b in zip(out.get(section, ([], [])), before))
     return [(ex, sets, " | ".join(raw)) for ex, (sets, raw) in out.items()]
 
 

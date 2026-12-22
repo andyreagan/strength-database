@@ -59,6 +59,10 @@ request per new activity):
 uv run --project ~/projects/2026/03-strava-database python fetch_strava_notes.py
 ```
 
+Only activities not cached yet are fetched. If a description was edited on
+Strava after it was cached, add `--refetch <activity id> ...` to fetch those
+again.
+
 ## Tables
 
 - `workouts`: one row per session. Strava rows keep the note text in `notes`

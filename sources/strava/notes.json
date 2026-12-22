@@ -2654,7 +2654,7 @@
  "20753709290": {
   "average_heartrate": null,
   "calories": 0,
-  "description": "Followed through on my suggestion to do a max lift post 5k! Hit 200 bench (failed 210), 310 squat, 375 DL",
+  "description": "Followed through on my suggestion to do a max lift post 5k! Hit 200 bench (failed 210), 310 squat, 375 DL\r\n\r\nHere was the protocol I followed:\r\n\r\nBench (goal 200)\r\n\r\nBar × 10\r\n95 × 5\r\n135 × 3\r\n160 × 2\r\n180 × 1\r\n190 × 1\r\n200 × 1 (goal)\r\n205–210 × 1 if 200 moved fast\r\n\r\nSquat (goal 300)\r\n\r\nBar × 10\r\n135 × 5\r\n185 × 3\r\n225 × 2\r\n255 × 1\r\n280 × 1\r\n300 × 1 (goal)\r\n310–315 × 1 if it was clean\r\n\r\nDeadlift (goal 375)\r\n\r\n135 × 5\r\n225 × 3\r\n275 × 2\r\n315 × 1\r\n345 × 1\r\n375 × 1 (goal)\r\n385–395 × 1 if bar speed was good",
   "elapsed_time_s": 3600,
   "id": 20753709290,
   "moving_time_s": 3600,
@@ -2754,6 +2754,32 @@
   "private_note": "",
   "sport_type": "WeightTraining",
   "start_date_local": "2026-12-13T15:23:00Z"
+ },
+ "21422662594": {
+  "average_heartrate": null,
+  "calories": 0,
+  "description": "120s front plank\n30s side plank each side (star)\n90s hang\n5 sec L sit\n90s front plank\n30s each side plank (star)\n2 sec L sit\n\n90s hang hurt, hands tired from mtb. second front plank, ouch, work to do",
+  "elapsed_time_s": 720,
+  "id": 21422662594,
+  "moving_time_s": 720,
+  "name": "Core",
+  "photo_text": "",
+  "private_note": "",
+  "sport_type": "Workout",
+  "start_date_local": "2026-12-21T12:32:00Z"
+ },
+ "21423360852": {
+  "average_heartrate": null,
+  "calories": 0,
+  "description": "Workout B, Mon Dec 21, 2026 (1h 12m)\r\n\r\nSquat: 5×5 @ 225 lb\r\n\r\nWarmup: 2×5 @ 45 (empty bar), 5 @ 95, 5 @ 135, 5 @ 185\r\nWork: 225 × 5, 5, 5, 5, 5\r\n\r\nBench Press: 5×5, 170 lb top weight\r\n\r\nWarmup: 2×5 @ 45 (empty bar), 5 @ 95, 5 @ 135\r\nWork: 170 × 5, 5, 5, then 165 × 5 and 160 × 5 (dropped the last two sets with no spotter)\r\n\r\nDeadlift: 1×5 @ 295 lb\r\n\r\nWarmup: 5 @ 135, 5 @ 185, 5 @ 225, 5 @ 260\r\nWork: 295 × 5\r\n\r\nPull-ups: 2×5",
+  "elapsed_time_s": 4320,
+  "id": 21423360852,
+  "moving_time_s": 4320,
+  "name": "Lift",
+  "photo_text": "",
+  "private_note": "",
+  "sport_type": "WeightTraining",
+  "start_date_local": "2026-12-21T12:44:44Z"
  },
  "217105057": {
   "average_heartrate": null,

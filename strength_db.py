@@ -65,7 +65,7 @@ CREATE TABLE lifts (
     e1rm_lb       REAL,               -- Epley, best set of <= 10 reps
     e1rm_app_lb   REAL,               -- StrongLifts' own number
     volume_lb     REAL,               -- working sets only
-    warmup_volume_lb REAL,            -- assumed warm-up sets, see warmup_ladder()
+    warmup_volume_lb REAL,            -- warm-up sets: as written, else warmup_ladder()
     raw           TEXT,               -- the source text this row came from
     PRIMARY KEY (workout_id, seq)
 );
@@ -75,7 +75,7 @@ CREATE TABLE sets (
     set_no        INTEGER NOT NULL,
     reps          INTEGER NOT NULL,
     weight_lb     REAL NOT NULL,
-    warmup        INTEGER NOT NULL DEFAULT 0,  -- 1 = assumed warm-up set, set_no < 0
+    warmup        INTEGER NOT NULL DEFAULT 0,  -- 1 = warm-up set (written or assumed), set_no < 0
     PRIMARY KEY (workout_id, seq, set_no)
 );
 -- Hand log of everything else (ATG work, dumbbells, core): sources/log.yaml.
@@ -138,9 +138,12 @@ def warmup_ladder(work_lb: float, exercise: str = "") -> list[tuple[int, float]]
     return out
 
 
-def add_lift(con, workout_id, seq, exercise, sets, *, skipped=0, e1rm_app=None, raw=None):
-    """sets: [(reps, weight_lb), ...]"""
-    warm = warmup_ladder(min(w for _, w in sets), exercise) if sets else []
+def add_lift(con, workout_id, seq, exercise, sets, *, skipped=0, e1rm_app=None, raw=None,
+             warm=None):
+    """sets: [(reps, weight_lb), ...]; warm: the warm-up sets if they were
+    written down, else the assumed ladder is used."""
+    if warm is None:
+        warm = warmup_ladder(min(w for _, w in sets), exercise) if sets else []
     best = max((epley(w, r) or 0 for r, w in sets), default=0) or None
     top = max(sets, key=lambda rw: (rw[1], rw[0]), default=None)
     con.execute(
@@ -219,9 +222,12 @@ def load_strava(con) -> tuple[int, int]:
             (wid, "strava", start[:10], start[11:16], a["elapsed_time_s"],
              a["name"], a["sport_type"], None, text or None),
         )
-        parsed = strava_notes.parse(a["name"], text) + photo_lifts(a["photo_text"], known)
+        written = strava_notes.parse(a["name"], text)
+        warm = strava_notes.warmups(a["name"], text)
+        parsed = written + photo_lifts(a["photo_text"], known)
         for seq, (exercise, sets, raw) in enumerate(parsed, 1):
-            add_lift(con, wid, seq, exercise, sets, raw=raw)
+            add_lift(con, wid, seq, exercise, sets, raw=raw,
+                     warm=warm.get(exercise) if seq <= len(written) else None)
         n_parsed += bool(parsed)
     return len(notes), n_parsed
 

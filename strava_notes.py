@@ -26,7 +26,7 @@ skipped, and so is a plan rather than a result ("goal 200", "205-210 x 1 if
 
 A session written out lift by lift is also understood.  The `Work:` line is
 what was lifted, so it replaces the summary on the lift's own line, and the
-`Warmup:` line is not recorded:
+`Warmup:` line is kept apart from the working sets (see warmups()):
 
     Bench Press: 5x5, 170 lb top weight
     Warmup: 2x5 @ 45 (empty bar), 5 @ 95, 5 @ 135
@@ -138,7 +138,17 @@ def _lifts_in(text: str) -> list[str]:
 
 def parse(name: str, text: str) -> list[tuple[str, list[tuple[int, float]], str]]:
     """-> [(exercise, [(reps, weight_lb), ...], source clause), ...]"""
+    return _parse(name, text)[0]
+
+
+def warmups(name: str, text: str) -> dict[str, list[tuple[int, float]]]:
+    """-> {exercise: [(reps, weight_lb), ...]} for lifts with a `Warmup:` line"""
+    return _parse(name, text)[1]
+
+
+def _parse(name: str, text: str):
     out: dict[str, tuple[list, list]] = {}
+    warm: dict[str, list[tuple[int, float]]] = {}
     in_title = set(_lifts_in(name))
     title_lift = in_title.pop() if len(in_title) == 1 else None
     # The lift a "Work:" line belongs to: the one named on the last line that
@@ -148,6 +158,9 @@ def parse(name: str, text: str) -> list[tuple[str, list[tuple[int, float]], str]
         if re.search(r"e1rm", line, re.I):      # a summary, not sets lifted
             continue
         if _WARMUP_LINE.match(line):
+            sets = [x for c in re.split(r"[,;()]", line.split(":", 1)[1]) for x in _sets_in(c)]
+            if section and sets:
+                warm[section] = sets
             continue
         if _WORK_LINE.match(line):
             sets = _work_sets(line)
@@ -193,7 +206,8 @@ def parse(name: str, text: str) -> list[tuple[str, list[tuple[int, float]], str]
                 acc[1].append(clause)
         if named and section:
             n_sets, n_raw = (len(x) - b for x, b in zip(out.get(section, ([], [])), before))
-    return [(ex, sets, " | ".join(raw)) for ex, (sets, raw) in out.items()]
+    return ([(ex, sets, " | ".join(raw)) for ex, (sets, raw) in out.items()],
+            {ex: sets for ex, sets in warm.items() if ex in out})
 
 
 if __name__ == "__main__":
@@ -206,3 +220,5 @@ if __name__ == "__main__":
             for ex, sets, raw in got:
                 top = max(sets, key=lambda rw: rw[1])
                 print(f"    {ex:<15} {len(sets)} set(s), top {top[0]}x{top[1]:g}   <- {raw}")
+            for ex, sets in warmups(a["name"], text).items():
+                print(f"    {ex:<15} warm-up: " + ", ".join(f"{r}x{w:g}" for r, w in sets))

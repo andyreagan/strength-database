@@ -74,7 +74,9 @@ again.
 
 ## Warm-ups
 
-Neither source records warm-up sets. Every barbell lift is given an assumed
+StrongLifts does not record warm-up sets and most Strava notes do not either.
+A Strava note that has a `Warmup:` line under a lift (see the parser below)
+gets those sets as written. Every other barbell lift is given an assumed
 ladder up to its lightest logged set: 45, 95, 135, 185, 225, 275 ... to 90% of
 the working weight, plus one set halfway when the last step is 50 lb or more
 short (275 gets 135, 185, 225, 250). Deadlifts start at 135; the rest start

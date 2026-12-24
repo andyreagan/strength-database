@@ -42,3 +42,6 @@
 - {date: '2026-12-21', exercise: Dead Hang, sets: 1, seconds: 90, note: 'Hurt, hands tired from mtb.', strava_id: 21422662594}
 - {date: '2026-12-21', exercise: L-Sit, sets: 2, seconds: 5, note: '5 s, later 2 s.', strava_id: 21422662594}
 - {date: '2026-12-21', exercise: Pull-up, sets: 2, reps: 5, strava_id: 21423360852}
+- {date: '2026-12-23', exercise: Front Plank, sets: 2, seconds: 120, note: '120 s twice. Had to fight for the second one.', strava_id: 21455455357}
+- {date: '2026-12-23', exercise: Side Plank, sets: 2, seconds: 30, note: '30 s each side, twice.', strava_id: 21455455357}
+- {date: '2026-12-23', exercise: L-Sit, sets: 1, seconds: 15, note: 'On stairs, not quite horizontal.', strava_id: 21455455357}

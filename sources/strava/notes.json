@@ -2781,6 +2781,19 @@
   "sport_type": "WeightTraining",
   "start_date_local": "2026-12-21T12:44:44Z"
  },
+ "21455455357": {
+  "average_heartrate": null,
+  "calories": 0,
+  "description": "120s plank 30s side 30s side 15s L sit (stairs, not quite horizontal) 60s couch stretch each side 120s plank 30s side 30s side. Had to fight for the second front plank",
+  "elapsed_time_s": 660,
+  "id": 21455455357,
+  "moving_time_s": 660,
+  "name": "Core",
+  "photo_text": "",
+  "private_note": "",
+  "sport_type": "Workout",
+  "start_date_local": "2026-12-23T10:04:13Z"
+ },
  "217105057": {
   "average_heartrate": null,
   "calories": 0,
